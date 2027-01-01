@@ -2176,7 +2176,10 @@
       "name": "linear_orderings",
       "description": "talking about linear orderings",
       "examples": [
-        "linearlyOrdered to linearlyOrdered"
+        "linearlyOrdered to linearlyOrdered",
+        "between linearlyOrdered to linearlyOrdered",
+        "between linearlyOrdered and linearlyOrdered",
+        "at least linearlyOrdered"
       ],
       "template": [],
       "includes": [
@@ -3389,7 +3392,17 @@
         "bob is 3 years old\\nwho is 12 months old",
         "bob is 3 years old\\nwho is 12 months to 5 years old",
         "bob is 3 years old\\nwho is 12 months old to 5 years old",
-        "bob is 6 years old\\nwho is 12 months old to 5 years old"
+        "bob is 6 years old\\nwho is 12 months old to 5 years old",
+        "between 1 to 4 years",
+        "between 1 to 4 years old",
+        "bob is 4 years old\\nwho is between 1 to 5 year old",
+        "between 1 and 5 years",
+        "between 1 and 5 years old",
+        "bob is 4 years old\\nwho is between 1 and 5 year old",
+        "bob is 4 years old\\nwho is at least 3 years old",
+        "bob is 4 years old\\nwho is at least 10 years old",
+        "bob is 4 years old\\nwho is at most 3 years old",
+        "bob is 4 years old\\nwho is at most 10 years old"
       ],
       "template": [
         "years, months, days, hours, minutes, milliseconds and seconds are units of time",
