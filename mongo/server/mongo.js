@@ -139,9 +139,9 @@ class API {
     return `${tag}_${this.objects.idToCounter[tag] += 1}`
   }
 
-  current() {
+  async current() {
     const stm = this.args.kms.stm.api
-    return stm.recall({ context: { marker: 'report' } }) || this.newReport()
+    return await stm.recall({ context: { marker: 'report' } }) || this.newReport()
   }
 
   setCurrent(report) {
@@ -267,7 +267,7 @@ class API {
     if (false) {
       api.show(subReport)
     } else {
-      const currentReport = api.current()
+      const currentReport = await api.current()
       report.addReport(api, currentReport, subReport)
       this.args.remember({ context: subReport.imageSpec, frameOfReference: currentReport })
       api.show(currentReport)
@@ -316,43 +316,16 @@ class API {
     this.objects.idToCounter = {}
   }
 
-  /*
-  // report is a context
-  nameReport(report, name) {
-    this.objects.namedReports[name] = report
-    if (!report.names) {
-      report.names = []
-    }
-    report.names.push(name)
-    this.addResponse({ reportNames: this.getReportNames() })
-  }
-  */
-
   addResponse(response) {
     Object.assign(this.objects.lastResponse, response)
   }
 
-  /*
-  getNamedReport(name) {
-    return this.objects.namedReports[name]
-  }
-
-  getReportNames() {
-    const current = this.current()
-    console.log('getReportNames current', JSON.stringify(current, null, 2))
-    return Object.keys(this.objects.namedReports).map( (name) => { 
-      const selected = (current.names || []).includes(name)
-      return { name, selected, id: name } 
-    })
-  }
-  */
-
-  getReportNames() {
+  async getReportNames() {
     const stm = this.args.kms.stm.api
     const nameable = this.args.kms.nameable.api
-    const reports = stm.recall({ context: { marker: 'report' }, all: true })
+    const reports = await stm.recall({ context: { marker: 'report' }, all: true })
     const names = []
-    const currentNames = nameable.getNames(this.current())
+    const currentNames = nameable.getNames(await this.current())
     for (const report of reports) {
       for (const name of nameable.getNames(report)) {
         const selected = currentNames.includes(name)
@@ -362,8 +335,8 @@ class API {
     return names
   }
 
-  selectReport(name) {
-    const report = this.args.kms.nameable.api.get({ marker: 'report' }, name)
+  async selectReport(name) {
+    const report = await this.args.kms.nameable.api.get({ marker: 'report' }, name)
     this.setCurrent(report)
     this.show(report)
   }
@@ -590,7 +563,7 @@ let configStruct = {
       where: where(),
       match: ({context, isA}) => ['table', 'graph', 'chart', 'deletableMongo', 'moveable'].some((type) => isA(context, type, { extended: true })) && !context.topLevel,
       apply: async ({context, kms, toContext, values, api, gp, recall, verbatim}) => {
-        const currentReport = api.current()
+        const currentReport = await api.current()
         let selectedTables
         // console.log(JSON.stringify(context, null, 2))
         let items
@@ -899,7 +872,7 @@ let configStruct = {
         postModifiers: ['field'] 
       }`,
       semantic: async ({context, e, api, values}) => {
-        const currentReport= api.current()
+        const currentReport= await api.current()
         const defaultTable = (await e({...context.table, silent: true})).evalue
         const fields = helpers.propertyToArray(context.field.field)
         if (defaultTable) {
@@ -933,8 +906,8 @@ let configStruct = {
         interpolate: [ { property: 'groupByColumnsOperator' }, { property: 'field' } ],
         postModifiers: ['field'] 
       }`,
-      semantic: ({context, api}) => {
-        const currentReport= api.current()
+      semantic: async ({context, api}) => {
+        const currentReport= await api.current()
         const fields = helpers.propertyToArray(context.field.field)
         // account for name errors like saying genre but the field is genres
         const dataSpecPath = [0]
@@ -1047,7 +1020,7 @@ let configStruct = {
           }
           return property
         }
-        const currentReport = api.current()
+        const currentReport = await api.current()
         const counts = image.count(currentReport.imageSpec)
         // console.log('currentReport-----------------', JSON.stringify(currentReport, null, 2))
         // console.log('counts-----------------', JSON.stringify(counts, null, 2))
@@ -1114,8 +1087,8 @@ let configStruct = {
       parents: ['verb'],
       bridge: "{ ...next(operator), element: after[0] }",
       generatorp: async ({context, gp}) => `${context.word} ${await gp(context.element)}`,
-      semantic: ({context, recall, api}) => {
-        const report = api.current()
+      semantic: async ({context, recall, api}) => {
+        const report = await api.current()
         if (context.element.marker == 'header') {
           report.imageSpec.capitalizeHeader = true
           if (report.imageSpec.explicit) {
@@ -1227,7 +1200,7 @@ let configStruct = {
         }
       },
       semantic: async ({e, recall, values, context, kms, api, objects}) => {
-        let currentReport = api.current()
+        let currentReport = await api.current()
         if (context.chosens) {
           const chosens = context.chosens[0]
           // chosens.serverResponse.chooseFields.dataSpecPath
@@ -1375,7 +1348,7 @@ let configStruct = {
       generatorp: async ({context, g}) => `show ${await g(context.show)}`,
       semantic: async ({context, kms, api}) => {
         const name = context.show.value
-        const report = kms.nameable.api.get({ marker: 'report' }, name)
+        const report = await kms.nameable.api.get({ marker: 'report' }, name)
         api.setCurrent(report)
         api.show(report)
       },
@@ -1464,7 +1437,7 @@ let configStruct = {
         const dataSpecs = []
         const imageSpecs = []
         // const currentReport = api.newReport()
-        const currentReport = api.current()
+        const currentReport = await api.current()
         for (const dbName in components) {
           for (const collectionName in components[dbName]) {
             const properties = components[dbName][collectionName]

@@ -132,17 +132,17 @@ app.post('/query', async (req, res) => {
       if (query.selectReport) {
         // console.log("in select REPORT")
         // console.log("in select REPORT", query.selectReport)
-        mongoKM.api.selectReport(query.selectReport)
+        await mongoKM.api.selectReport(query.selectReport)
       }
       else if (req.body.query.chosen) {
         // console.log('results chosen', JSON.stringify(req.body.query, null, 2))
-        const currentReport = mongoKM.api.current()
+        const currentReport = await mongoKM.api.current()
         // console.log('currentReport', JSON.stringify(currentReport, null, 2))
         currentReport.showCollection.chosens.push(req.body.query)
         await mongoKM.processContext(currentReport.showCollection)
       } else if (req.body.query.selected) {
         // console.log('selected', req.body.query)
-        const context = mongoKM.api.current().select
+        const context = (await mongoKM.api.current()).select
         context.selected = req.body.query
         // console.log('context for selecting', JSON.stringify(context, null, 2))
         await mongoKM.processContext(context)
@@ -169,7 +169,7 @@ app.post('/query', async (req, res) => {
         Object.assign(response, { reportNames: lastResponse.reportNames })
       }
       */
-      Object.assign(response, { reportNames: mongoKM.api.getReportNames() })
+      Object.assign(response, { reportNames: await mongoKM.api.getReportNames() })
 
       if (lastResponse.chooseFields) {
         // Object.assign(response, { chooseFields: lastResponse.chooseFields, context: lastResponse.context })
@@ -179,7 +179,7 @@ app.post('/query', async (req, res) => {
       if (lastResponse.report) {
         const report = await query(lastResponse.report.dataSpec, lastResponse.report.imageSpec)
         // console.log('lastResponse.report calling getReportNames') 
-        response.reportNames = mongoKM.api.getReportNames() // selected could change
+        response.reportNames = await mongoKM.api.getReportNames() // selected could change
         // console.log('response.reportNames', JSON.stringify(response.reportNames))
         response.report = report
       }
